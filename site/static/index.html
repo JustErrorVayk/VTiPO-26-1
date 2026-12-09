@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NIGHT CITY // ACCESS TERMINAL</title>
+<meta name="claude:search" content="Cyberpunk 2077 themed login and registration website in Russian with neon glitch styling, account creation, sign in, and a personal dashboard. Stores accounts in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070d;
+  --panel:rgba(12,12,22,.9);
+  --yellow:#fcee0a;
+  --cyan:#00f0ff;
+  --magenta:#ff2a6d;
+  --green:#05ffa1;
+  --text:#e6e6f0;
+  --muted:#7a7a95;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;min-height:100vh;
+  background:
+    linear-gradient(rgba(0,240,255,.05) 1px,transparent 1px) 0 0/40px 40px,
+    linear-gradient(90deg,rgba(0,240,255,.05) 1px,transparent 1px) 0 0/40px 40px,
+    radial-gradient(ellipse at 20% 0%,rgba(255,42,109,.18),transparent 55%),
+    radial-gradient(ellipse at 90% 100%,rgba(0,240,255,.14),transparent 55%),
+    var(--bg);
+  color:var(--text);
+  font-family:'Share Tech Mono',ui-monospace,Menlo,Consolas,monospace;
+  display:grid;place-items:center;
+  padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
+  overflow-x:hidden;
+}
+.scan{position:fixed;inset:0;pointer-events:none;z-index:9;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+.scan::after{content:"";position:absolute;left:0;right:0;height:120px;top:-120px;
+  background:linear-gradient(transparent,rgba(0,240,255,.06),transparent);animation:sweep 6s linear infinite}
+@keyframes sweep{to{top:110%}}
+
+.card{
+  position:relative;width:min(440px,100%);
+  background:var(--panel);
+  border:1px solid var(--cyan);
+  clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,26px 100%,0 calc(100% - 26px));
+  padding:34px 30px 30px;
+  box-shadow:0 0 36px rgba(0,240,255,.18),inset 0 0 50px rgba(252,238,10,.03);
+  animation:flicker 5s infinite;
+}
+@keyframes flicker{0%,19%,21%,23%,25%,54%,56%,100%{opacity:1}20%,24%,55%{opacity:.7}}
+
+.tag{font-size:.72rem;color:var(--cyan);letter-spacing:.2em;display:flex;justify-content:space-between;margin-bottom:18px}
+.tag b{color:var(--green);font-weight:normal}
+
+.glitch{
+  position:relative;margin:0 0 26px;text-align:center;
+  font-family:Orbitron,sans-serif;font-weight:900;font-size:1.9rem;letter-spacing:.06em;
+  color:var(--yellow);text-transform:uppercase;text-shadow:0 0 12px rgba(252,238,10,.5);
+}
+.glitch::before,.glitch::after{
+  content:attr(data-text);position:absolute;left:0;top:0;width:100%;height:100%;
+  overflow:hidden;background:transparent;
+}
+.glitch::before{color:var(--cyan);animation:g1 3s infinite steps(1)}
+.glitch::after{color:var(--magenta);animation:g2 3.6s infinite steps(1)}
+@keyframes g1{
+  0%,88%,100%{clip-path:inset(0 0 100% 0);transform:none}
+  90%{clip-path:inset(10% 0 60% 0);transform:translate(-4px,0)}
+  94%{clip-path:inset(55% 0 20% 0);transform:translate(4px,0)}
+}
+@keyframes g2{
+  0%,85%,100%{clip-path:inset(0 0 100% 0);transform:none}
+  87%{clip-path:inset(70% 0 5% 0);transform:translate(4px,0)}
+  93%{clip-path:inset(30% 0 40% 0);transform:translate(-3px,0)}
+}
+
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:24px;border:1px solid rgba(0,240,255,.35)}
+.tab{
+  background:transparent;border:0;color:var(--muted);padding:12px 8px;cursor:pointer;
+  font-family:Orbitron,sans-serif;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;transition:.2s;
+}
+.tab[aria-selected="true"]{background:var(--cyan);color:#000;box-shadow:0 0 18px rgba(0,240,255,.5)}
+.tab:not([aria-selected="true"]):hover{color:var(--cyan)}
+
+form{display:grid;gap:16px}
+.field{display:grid;gap:6px}
+.field label{font-size:.72rem;color:var(--cyan);letter-spacing:.16em;text-transform:uppercase}
+.field input{
+  background:#05050b;border:0;border-bottom:1px solid var(--cyan);color:var(--text);
+  padding:11px 10px;font:inherit;font-size:.98rem;outline:none;transition:.2s;
+}
+.field input::placeholder{color:#3d3d55}
+.field input:focus{border-bottom-color:var(--yellow);box-shadow:0 8px 16px -10px var(--yellow),inset 0 -1px 0 var(--yellow);background:#0b0b14}
+.field.bad input{border-bottom-color:var(--magenta);color:var(--magenta)}
+.hint{font-size:.7rem;color:var(--muted);min-height:1em}
+.field.bad .hint{color:var(--magenta)}
+
+.meter{height:4px;background:#1a1a2b;margin-top:4px;position:relative;overflow:hidden}
+.meter span{display:block;height:100%;width:0;background:var(--magenta);transition:width .25s,background .25s}
+
+.btn{
+  margin-top:6px;border:0;cursor:pointer;background:var(--yellow);color:#000;
+  font-family:Orbitron,sans-serif;font-weight:700;font-size:.95rem;letter-spacing:.14em;text-transform:uppercase;
+  padding:15px 16px;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+  transition:background .2s,box-shadow .2s,transform .1s;
+}
+.btn:hover{background:var(--magenta);color:#fff;box-shadow:0 0 22px rgba(255,42,109,.6)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--cyan);border:1px solid var(--cyan);clip-path:none}
+.btn.ghost:hover{background:rgba(0,240,255,.12);color:var(--cyan);box-shadow:0 0 18px rgba(0,240,255,.35)}
+
+.msg{min-height:1.2em;font-size:.85rem;text-align:center;margin:4px 0 0}
+.msg.err{color:var(--magenta);text-shadow:0 0 8px rgba(255,42,109,.6)}
+.msg.ok{color:var(--green);text-shadow:0 0 8px rgba(5,255,161,.5)}
+
+.footer{margin-top:22px;font-size:.68rem;color:var(--muted);text-align:center;letter-spacing:.1em}
+
+/* Dashboard */
+.profile{display:flex;gap:16px;align-items:center;margin-bottom:22px}
+.avatar{
+  width:72px;height:72px;flex:none;display:grid;place-items:center;
+  font-family:Orbitron,sans-serif;font-weight:900;font-size:2rem;color:#000;background:var(--cyan);
+  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+  box-shadow:0 0 22px rgba(0,240,255,.5);
+}
+.pname{font-family:Orbitron,sans-serif;font-size:1.25rem;color:var(--yellow);word-break:break-all}
+.plevel{font-size:.75rem;color:var(--green);letter-spacing:.12em}
+.rows{display:grid;gap:10px;margin-bottom:22px;border-top:1px dashed rgba(0,240,255,.3);padding-top:16px}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:.88rem}
+.row span:first-child{color:var(--muted)}
+.row span:last-child{color:var(--text);word-break:break-all;text-align:right}
+.stat{display:grid;gap:8px;margin-bottom:24px}
+.stat-line{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;font-size:.75rem;color:var(--muted);letter-spacing:.1em}
+.bar{height:8px;background:#1a1a2b;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--cyan),var(--green));box-shadow:0 0 10px var(--cyan)}
+.bar.mag i{background:linear-gradient(90deg,var(--magenta),var(--yellow))}
+
+[hidden]{display:none!important}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="scan" aria-hidden="true"></div>
+
+<main class="card" role="main">
+  <div class="tag"><span>NC-NET // SECURE</span><b id="clock">--:--:--</b></div>
+
+  <!-- AUTH VIEW -->
+  <section id="auth">
+    <h1 class="glitch" data-text="Access Terminal">Access Terminal</h1>
+
+    <div class="tabs" role="tablist">
+      <button class="tab" id="tab-login" role="tab" aria-selected="true" aria-controls="form-login">Вход</button>
+      <button class="tab" id="tab-register" role="tab" aria-selected="false" aria-controls="form-register">Регистрация</button>
+    </div>
+
+    <form id="form-login" novalidate>
+      <div class="field" id="f-l-login">
+        <label for="l-login">Ник или email</label>
+        <input id="l-login" name="login" autocomplete="username" placeholder="V_NIGHTCITY" required>
+        <div class="hint"></div>
+      </div>
+      <div class="field" id="f-l-pass">
+        <label for="l-pass">Пароль</label>
+        <input id="l-pass" type="password" name="password" autocomplete="current-password" placeholder="••••••••" required>
+        <div class="hint"></div>
+      </div>
+      <button class="btn" type="submit">Войти в сеть</button>
+      <p class="msg" id="msg-login" role="status"></p>
+    </form>
+
+    <form id="form-register" novalidate hidden>
+      <div class="field" id="f-r-login">
+        <label for="r-login">Ник</label>
+        <input id="r-login" name="login" autocomplete="username" placeholder="от 3 до 16 символов" required>
+        <div class="hint">Латиница, цифры и _</div>
+      </div>
+      <div class="field" id="f-r-email">
+        <label for="r-email">Email</label>
+        <input id="r-email" type="email" name="email" autocomplete="email" placeholder="v@arasaka.corp" required>
+        <div class="hint"></div>
+      </div>
+      <div class="field" id="f-r-pass">
+        <label for="r-pass">Пароль</label>
+        <input id="r-pass" type="password" name="password" autocomplete="new-password" placeholder="минимум 8 символов" required>
+        <div class="meter"><span id="meter"></span></div>
+        <div class="hint"></div>
+      </div>
+      <div class="field" id="f-r-confirm">
+        <label for="r-confirm">Повторите пароль</label>
+        <input id="r-confirm" type="password" name="confirm" autocomplete="new-password" placeholder="••••••••" required>
+        <div class="hint"></div>
+      </div>
+      <button class="btn" type="submit">Создать профиль</button>
+      <p class="msg" id="msg-register" role="status"></p>
+    </form>
+
+    <div class="footer">ARASAKA ID SYSTEM v2077 // ДАННЫЕ ХРАНЯТСЯ В ЭТОМ БРАУЗЕРЕ</div>
+  </section>
+
+  <!-- DASHBOARD VIEW -->
+  <section id="dash" hidden>
+    <h1 class="glitch" data-text="Profile Online">Profile Online</h1>
+
+    <div class="profile">
+      <div class="avatar" id="avatar">V</div>
+      <div>
+        <div class="pname" id="d-name">—</div>
+        <div class="plevel">ACCESS LEVEL: <span id="d-level">1</span></div>
+      </div>
+    </div>
+
+    <div class="rows">
+      <div class="row"><span>Email</span><span id="d-email">—</span></div>
+      <div class="row"><span>Регистрация</span><span id="d-date">—</span></div>
+      <div class="row"><span>Статус</span><span style="color:var(--green)">ПОДКЛЮЧЕН</span></div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-line"><span>БОЕВАЯ ГОТОВ.</span><div class="bar"><i id="s1" style="width:0"></i></div></div>
+      <div class="stat-line"><span>КИБЕРИМПЛАНТЫ</span><div class="bar mag"><i id="s2" style="width:0"></i></div></div>
+      <div class="stat-line"><span>СТРИТ-КРЕДИТ</span><div class="bar"><i id="s3" style="width:0"></i></div></div>
+    </div>
+
+    <button class="btn ghost" id="logout" type="button">Выйти из системы</button>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+
+  const tick = () => { $('#clock').textContent = new Date().toLocaleTimeString('ru-RU'); };
+  tick(); setInterval(tick, 1000);
+
+  // Запросы к серверу. Сессия хранится в HttpOnly-cookie, JS её не видит.
+  const api = async (path, body) => {
+    const res = await fetch(path, {
+      method: body ? 'POST' : 'GET',
+      headers: { 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+      credentials: 'same-origin'
+    });
+    let data = {};
+    try { data = await res.json(); } catch {}
+    if (!res.ok) {
+      const err = new Error(data.error || 'Ошибка сервера');
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  };
+
+  const setMsg = (id, text, type = '') => {
+    const el = $('#' + id);
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  };
+
+  const showTab = (name) => {
+    const isLogin = name === 'login';
+    $('#tab-login').setAttribute('aria-selected', isLogin);
+    $('#tab-register').setAttribute('aria-selected', !isLogin);
+    $('#form-login').hidden = !isLogin;
+    $('#form-register').hidden = isLogin;
+  };
+  $('#tab-login').addEventListener('click', () => showTab('login'));
+  $('#tab-register').addEventListener('click', () => showTab('register'));
+
+  const meter = $('#meter');
+  const strength = (p) => {
+    let s = 0;
+    if (p.length >= 8) s++;
+    if (p.length >= 12) s++;
+    if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++;
+    if (/\d/.test(p)) s++;
+    if (/[^A-Za-z0-9]/.test(p)) s++;
+    return s;
+  };
+  $('#r-pass').addEventListener('input', (e) => {
+    const s = strength(e.target.value);
+    const colors = ['#ff2a6d', '#ff2a6d', '#fcee0a', '#fcee0a', '#05ffa1', '#05ffa1'];
+    meter.style.width = (s / 5 * 100) + '%';
+    meter.style.background = colors[s];
+  });
+
+  const showAuth = () => { $('#auth').hidden = false; $('#dash').hidden = true; };
+
+  const showDashboard = (user) => {
+    $('#auth').hidden = true;
+    $('#dash').hidden = false;
+    $('#d-name').textContent = user.login;
+    $('#avatar').textContent = user.login.charAt(0).toUpperCase();
+    $('#d-email').textContent = user.email;
+    $('#d-date').textContent = new Date(user.created).toLocaleDateString('ru-RU');
+    const seed = [...user.login].reduce((a, c) => a + c.charCodeAt(0), 0);
+    $('#d-level').textContent = 1 + (seed % 30);
+    $('#s1').style.width = (40 + seed % 60) + '%';
+    $('#s2').style.width = (20 + (seed * 3) % 80) + '%';
+    $('#s3').style.width = (10 + (seed * 7) % 90) + '%';
+  };
+
+  // При загрузке спрашиваем сервер, есть ли активная сессия
+  api('/api/me')
+    .then(({ user }) => showDashboard(user))
+    .catch(() => showAuth());
+
+  $('#form-login').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const identifier = $('#l-login').value.trim();
+    const password = $('#l-pass').value;
+    if (!identifier || !password) return setMsg('msg-login', 'Заполните все поля', 'err');
+
+    const btn = e.submitter; btn.disabled = true;
+    try {
+      const { user } = await api('/api/login', { identifier, password });
+      setMsg('msg-login', 'Доступ разрешён. Подключение...', 'ok');
+      $('#form-login').reset();
+      setTimeout(() => showDashboard(user), 500);
+    } catch (err) {
+      setMsg('msg-login', err.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('#form-register').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const login = $('#r-login').value.trim();
+    const email = $('#r-email').value.trim();
+    const password = $('#r-pass').value;
+    const confirm = $('#r-confirm').value;
+    if (password !== confirm) return setMsg('msg-register', 'Пароли не совпадают', 'err');
+
+    const btn = e.submitter; btn.disabled = true;
+    try {
+      const { user } = await api('/api/register', { login, email, password });
+      setMsg('msg-register', 'Профиль создан. Добро пожаловать в Найт-Сити.', 'ok');
+      $('#form-register').reset();
+      meter.style.width = '0';
+      setTimeout(() => showDashboard(user), 600);
+    } catch (err) {
+      setMsg('msg-register', err.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('#logout').addEventListener('click', async () => {
+    try { await api('/api/logout', {}); } catch {}
+    setMsg('msg-login', '');
+    showTab('login');
+    showAuth();
+  });
+})();
+</script>
+</body>
+</html>
